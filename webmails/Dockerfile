@@ -42,7 +42,9 @@ RUN set -euxo pipefail \
   ; curl -sLo /dev/shm/roundcube.tgz.asc ${ROUNDCUBE_URL}.asc \
   ; gpg --status-fd 1 --verify /dev/shm/roundcube.tgz.asc /dev/shm/roundcube.tgz \
   ; tar xzf /dev/shm/roundcube.tgz \
-  ; curl -sL ${CARDDAV_URL} | tar xz \
+  ; curl -sLo /dev/shm/carddav.tgz ${CARDDAV_URL} \
+  ; echo "f6c84fcbb7726292f13cdec7cd74bd93cb4241f6f4650e8dde3bca004b39908a  /dev/shm/carddav.tgz" | sha256sum -c \
+  ; tar -xzf /dev/shm/carddav.tgz \
   ; mv roundcubemail-* roundcube \
   ; mkdir -p /var/www/roundcube/config \
   ; mv carddav roundcube/plugins/ \

@@ -1,0 +1,13 @@
+.git
+.github
+node_modules
+__pycache__
+*.pyc
+*.pyo
+.env*
+sandbox_data
+sandbox_dkim
+tests
+docs
+towncrier
+.DS_Store

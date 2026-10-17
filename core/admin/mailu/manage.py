@@ -28,20 +28,9 @@ def mailu():
 @mailu.command()
 @with_appcontext
 def advertise():
-    """ Advertise this server against statistic services.
+    """ Advertise this server against statistic services (disabled for offline privacy).
     """
-    if os.path.isfile(app.config['INSTANCE_ID_PATH']):
-        with open(app.config['INSTANCE_ID_PATH'], 'r') as handle:
-            instance_id = handle.read()
-    else:
-        instance_id = str(uuid.uuid4())
-        with open(app.config['INSTANCE_ID_PATH'], 'w') as handle:
-            handle.write(instance_id)
-    if not app.config['DISABLE_STATISTICS']:
-        try:
-            socket.gethostbyname(app.config['STATS_ENDPOINT'].format(instance_id))
-        except OSError:
-            pass
+    return
 
 
 @mailu.command()

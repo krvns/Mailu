@@ -6,6 +6,7 @@ import os.path
 import time
 import logging as log
 import sys
+import subprocess
 from socrate import system
 
 os.system("chown mailu:mailu -R /dkim")
@@ -14,8 +15,7 @@ system.drop_privs_to('mailu')
 
 system.set_env(['SECRET'])
 
-os.system("flask mailu advertise")
-os.system("flask db upgrade")
+subprocess.run(["flask", "db", "upgrade"], check=True)
 
 account = os.environ.get("INITIAL_ADMIN_ACCOUNT")
 domain = os.environ.get("INITIAL_ADMIN_DOMAIN")
@@ -24,17 +24,13 @@ password = os.environ.get("INITIAL_ADMIN_PW")
 if account is not None and domain is not None and password is not None:
     mode = os.environ.get("INITIAL_ADMIN_MODE", default="ifmissing")
     log.info("Creating initial admin account %s@%s with mode %s", account, domain, mode)
-    os.system("flask mailu admin %s %s '%s' --mode %s" % (account, domain, password, mode))
-
-def test_unsupported():
-    import codecs
-    if os.path.isfile(codecs.decode('/.qbpxrerai', 'rot13')) or os.environ.get(codecs.decode('V_XABJ_ZL_FRGHC_QBRFAG_SVG_ERDHVERZRAGF_NAQ_JBAG_SVYR_VFFHRF_JVGUBHG_CNGPURF', 'rot13'), None) or os.environ.get(codecs.decode('ZNVYH_URYZ_PUNEG', 'rot13'), None):
-        return
-    log.critical('Your system is not supported. Please start by reading the documentation and then http://www.catb.org/~esr/faqs/smart-questions.html')
-    while True:
-        time.sleep(5)
+    subprocess.run(["flask", "mailu", "admin", account, domain, password, "--mode", mode], check=True)
 
 def test_DNS():
+    if os.environ.get("BYPASS_DNS_CHECK", "").lower() in ("true", "1", "yes"):
+        log.info("Bypassing external DNSSEC check (offline mode)")
+        return
+
     import dns.resolver
     import dns.exception
     import dns.flags
@@ -61,7 +57,6 @@ def test_DNS():
             time.sleep(5)
 
 test_DNS()
-test_unsupported()
 
 subnet = os.environ.get("SUBNET")
 forwarded_allow_networks = list(filter(None, [subnet, os.environ.get("SUBNET6")]))
