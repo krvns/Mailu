@@ -84,13 +84,9 @@ RUN --mount=type=secret,id=github_token,required=false set -euxo pipefail \
   ; set -x \
   # bcrypt 4.3 builds from source on arm/v7 and uses Python's stable ABI.
   ; PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1 pip install -r requirements-${MAILU_DEPS}.txt \
-  ; set +x \
-  ; download-github-asset "${SNUFFLEUPAGUS_URL}" /tmp/snuffleupagus.tgz \
-  ; mkdir -p snuffleupagus-${SNUFFLEUPAGUS_VERSION} \
-  ; tar xzf /tmp/snuffleupagus.tgz --strip-components=1 -C snuffleupagus-${SNUFFLEUPAGUS_VERSION} \
-  ; rm /tmp/snuffleupagus.tgz \
-  ; unset github_token \
-  ; set -x \
+  ; curl -sLo snuffleupagus.tar.gz ${SNUFFLEUPAGUS_URL} \
+  ; echo "080cf7e24d15a8650e271837030fca546e627c7a4c7317710c683282fdcb71c6  snuffleupagus.tar.gz" | sha256sum -c \
+  ; tar -xzf snuffleupagus.tar.gz \
   ; cd snuffleupagus-${SNUFFLEUPAGUS_VERSION} \
   ; rm -rf src/tests/*php7*/ src/tests/*session*/ src/tests/broken_configuration/ src/tests/*cookie* src/tests/upload_validation/ \
   ; apk add --virtual .build-deps php84-dev php84-cgi php84-simplexml php84-xml pcre-dev build-base php84-pear php84-openssl re2c \

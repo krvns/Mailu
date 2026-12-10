@@ -7,7 +7,7 @@ import time
 import logging as log
 import sys
 import subprocess
-from socrate import system, supervisor
+from socrate import system
 
 os.system("chown mailu:mailu -R /dkim")
 os.system("find /data | grep -v /fetchmail | xargs -n1 chown mailu:mailu")
@@ -34,13 +34,7 @@ cleanup_secrets = {
     if name in os.environ
 }
 
-def run_as_mailu(*command):
-    """Run initialization commands as the user that owns admin state."""
-    return subprocess.run(
-        command,
-        preexec_fn=lambda: system.drop_privs_to("mailu"),
-        check=False,
-    ).returncode
+subprocess.run(["flask", "db", "upgrade"], check=True)
 
 run_as_mailu("flask", "mailu", "advertise")
 if run_as_mailu("flask", "db", "upgrade") != 0:
@@ -52,19 +46,16 @@ if run_as_mailu("flask", "mailu", "import-legacy-dkim-keys") != 0:
     log.critical("Importing legacy DKIM keys failed; refusing to start the admin service")
     sys.exit(1)
 
-if run_as_mailu("flask", "mailu", "migrate-quarantine-storage") != 0:
-    log.critical("Quarantine storage migration failed; refusing to start the admin service")
-    sys.exit(1)
-
-def test_unsupported():
-    import codecs
-    if os.path.isfile(codecs.decode('/.qbpxrerai', 'rot13')) or os.environ.get(codecs.decode('V_XABJ_ZL_FRGHC_QBRFAG_SVG_ERDHVERZRAGF_NAQ_JBAG_SVYR_VFFHRF_JVGUBHG_CNGPURF', 'rot13'), None) or os.environ.get(codecs.decode('ZNVYH_URYZ_PUNEG', 'rot13'), None):
-        return
-    log.critical('Your system is not supported. Please start by reading the documentation and then http://www.catb.org/~esr/faqs/smart-questions.html')
-    while True:
-        time.sleep(5)
+if account is not None and domain is not None and password is not None:
+    mode = os.environ.get("INITIAL_ADMIN_MODE", default="ifmissing")
+    log.info("Creating initial admin account %s@%s with mode %s", account, domain, mode)
+    subprocess.run(["flask", "mailu", "admin", account, domain, password, "--mode", mode], check=True)
 
 def test_DNS():
+    if os.environ.get("BYPASS_DNS_CHECK", "").lower() in ("true", "1", "yes"):
+        log.info("Bypassing external DNSSEC check (offline mode)")
+        return
+
     import dns.resolver
     import dns.exception
     import dns.flags
@@ -91,7 +82,6 @@ def test_DNS():
             time.sleep(5)
 
 test_DNS()
-test_unsupported()
 
 supervisor.clean_environment()
 

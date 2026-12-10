@@ -36,7 +36,7 @@ DEFAULT_CONFIG = {
     'SQLALCHEMY_TRACK_MODIFICATIONS': False,
     # Statistics management
     'INSTANCE_ID_PATH': '/data/instance',
-    'STATS_ENDPOINT': '202406.{}.stats.mailu.io',
+    'STATS_ENDPOINT': None,
     # Common configuration variables
     'SECRET_KEY': 'changeMe',
     'QUARANTINE_KEY': '',
@@ -57,7 +57,7 @@ DEFAULT_CONFIG = {
     'AUTH_RATELIMIT_EXEMPTION_LENGTH': 86400,
     # Anonymous Email Service (anonmail) defaults
     'ANONMAIL_MAX_RETRIES': 10,
-    'DISABLE_STATISTICS': False,
+    'DISABLE_STATISTICS': True,
     # Mail settings
     'DMARC_RUA': None,
     'DMARC_RUF': None,

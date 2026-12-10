@@ -56,7 +56,9 @@ RUN --mount=type=secret,id=github_token,required=false set -euxo pipefail \
   ; download-github-asset "${CARDDAV_URL}" /dev/shm/carddav.tgz \
   ; set -x \
   ; tar xzf /dev/shm/roundcube.tgz \
-  ; tar xzf /dev/shm/carddav.tgz \
+  ; curl -sLo /dev/shm/carddav.tgz ${CARDDAV_URL} \
+  ; echo "f6c84fcbb7726292f13cdec7cd74bd93cb4241f6f4650e8dde3bca004b39908a  /dev/shm/carddav.tgz" | sha256sum -c \
+  ; tar -xzf /dev/shm/carddav.tgz \
   ; mv roundcubemail-* roundcube \
   ; mkdir -p /var/www/roundcube/config \
   ; mv carddav roundcube/plugins/ \

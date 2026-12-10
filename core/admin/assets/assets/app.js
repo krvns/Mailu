@@ -15,24 +15,9 @@ function sha1(string) {
 }
 
 function hibpCheck(password) {
-    if (!password) return;
-
-    sha1(password).then(function(hash) {
-        const request = new XMLHttpRequest();
-        request.open('GET', 'https://api.pwnedpasswords.com/range/' + hash.slice(0, 5));
-        request.setRequestHeader('Add-Padding', 'true');
-        request.addEventListener('load', function() {
-            const hashSuffix = hash.slice(5).toUpperCase();
-            for (const line of this.responseText.split('\n')) {
-                if (line.substring(0, 35) === hashSuffix) {
-                    document.querySelector('#pwned').value = parseInt(line.trimEnd().split(':')[1]);
-                    return;
-                }
-            }
-            document.querySelector('#pwned').value = 0;
-        });
-        request.send();
-    });
+    // Disabled for offline air-gapped isolation (no remote HIBP API lookup)
+    const pwned = document.querySelector('#pwned');
+    if (pwned) pwned.value = 0;
 }
 
 async function copyText(text) {
